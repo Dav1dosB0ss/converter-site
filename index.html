@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сравнитель для всего</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    width: 500px;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 25px;
+}
+
+button {
+    width: 100%;
+    padding: 18px;
+    margin: 8px 0;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.hidden {
+    display: none;
+}
+
+.big-input {
+    width: 100%;
+    padding: 18px;
+    font-size: 22px;
+    border-radius: 12px;
+    border: none;
+    margin: 15px 0;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    text-align: center;
+}
+
+select {
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 15px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+select option {
+    background: #1b2a36;
+    color: white;
+}
+
+.back {
+    margin-top: 10px;
+    font-size: 14px;
+    opacity: 0.7;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ЭКРАН ВЫБОРА -->
+    <div id="menu">
+        <h1>⚖️ Что сравниваем?</h1>
+
+        <button onclick="openCategory('distance')">📏 Расстояние</button>
+        <button onclick="openCategory('weight')">⚖️ Вес</button>
+        <button onclick="openCategory('volume')">🧪 Объем</button>
+        <button onclick="openCategory('time')">⏱ Время</button>
+        <button onclick="openCategory('speed')">🚗 Скорость</button>
+        <button onclick="openCategory('area')">📐 Площадь</button>
+        <button onclick="openCategory('data')">💾 Данные</button>
+    </div>
+
+    <!-- ЭКРАН СРАВНЕНИЯ -->
+    <div id="converter" class="hidden">
+        <h1 id="title"></h1>
+
+        <input type="number" id="input1" class="big-input" placeholder="Введите число">
+        <select id="unit1"></select>
+
+        <input type="number" id="input2" class="big-input" placeholder="Результат">
+        <select id="unit2"></select>
+
+        <button class="back" onclick="goBack()">← Назад</button>
+    </div>
+
+</div>
+
+<script>
+const categories = {
+
+distance: {
+    name: "📏 Расстояние",
+    units: {
+        "мм": 0.001,
+        "см": 0.01,
+        "м": 1,
+        "км": 1000,
+        "дюйм": 0.0254,
+        "фут": 0.3048,
+        "миля": 1609.34
+    }
+},
+
+weight: {
+    name: "⚖️ Вес",
+    units: {
+        "мг": 0.001,
+        "г": 1,
+        "кг": 1000,
+        "т": 1000000,
+        "фунт": 453.592
+    }
+},
+
+volume: {
+    name: "🧪 Объем",
+    units: {
+        "мл": 0.001,
+        "л": 1,
+        "м³": 1000,
+        "стакан": 0.25
+    }
+},
+
+time: {
+    name: "⏱ Время",
+    units: {
+        "сек": 1,
+        "мин": 60,
+        "час": 3600,
+        "день": 86400
+    }
+},
+
+speed: {
+    name: "🚗 Скорость",
+    units: {
+        "м/с": 1,
+        "км/ч": 0.277778,
+        "миль/ч": 0.44704
+    }
+},
+
+area: {
+    name: "📐 Площадь",
+    units: {
+        "см²": 0.0001,
+        "м²": 1,
+        "гектар": 10000,
+        "км²": 1000000
+    }
+},
+
+data: {
+    name: "💾 Данные",
+    units: {
+        "бит": 1,
+        "байт": 8,
+        "КБ": 8192,
+        "МБ": 8388608,
+        "ГБ": 8589934592
+    }
+}
+
+};
+
+let currentCategory = null;
+
+const menu = document.getElementById("menu");
+const converter = document.getElementById("converter");
+const title = document.getElementById("title");
+const unit1 = document.getElementById("unit1");
+const unit2 = document.getElementById("unit2");
+const input1 = document.getElementById("input1");
+const input2 = document.getElementById("input2");
+
+function openCategory(cat) {
+    currentCategory = categories[cat];
+    menu.classList.add("hidden");
+    converter.classList.remove("hidden");
+    title.textContent = currentCategory.name;
+    updateUnits();
+}
+
+function goBack() {
+    converter.classList.add("hidden");
+    menu.classList.remove("hidden");
+    input1.value = "";
+    input2.value = "";
+}
+
+function updateUnits() {
+    unit1.innerHTML = "";
+    unit2.innerHTML = "";
+
+    for (let unit in currentCategory.units) {
+        let o1 = document.createElement("option");
+        o1.value = unit;
+        o1.textContent = unit;
+
+        let o2 = document.createElement("option");
+        o2.value = unit;
+        o2.textContent = unit;
+
+        unit1.appendChild(o1);
+        unit2.appendChild(o2);
+    }
+}
+
+function convertFrom1() {
+    const value = parseFloat(input1.value);
+    if (isNaN(value)) {
+        input2.value = "";
+        return;
+    }
+    const base = value * currentCategory.units[unit1.value];
+    const result = base / currentCategory.units[unit2.value];
+    input2.value = result.toFixed(6).replace(/\.?0+$/, "");
+}
+
+function convertFrom2() {
+    const value = parseFloat(input2.value);
+    if (isNaN(value)) {
+        input1.value = "";
+        return;
+    }
+    const base = value * currentCategory.units[unit2.value];
+    const result = base / currentCategory.units[unit1.value];
+    input1.value = result.toFixed(6).replace(/\.?0+$/, "");
+}
+
+input1.addEventListener("input", convertFrom1);
+input2.addEventListener("input", convertFrom2);
+unit1.addEventListener("change", convertFrom1);
+unit2.addEventListener("change", convertFrom1);
+</script>
+
+</body>
+</html>
